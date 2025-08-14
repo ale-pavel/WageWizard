@@ -23,6 +23,22 @@ $tryAjax = (($HT != null) || $permanent);
 include 'localization.php';
 ?>
 <?
+$skill_param_names = array(
+  'KeeperSkill'    => 'gk',
+  'DefenderSkill'  => 'df',
+  'WingerSkill'    => 'wg',
+  'PlaymakerSkill' => 'pm',
+  'PassingSkill'   => 'ps',
+  'ScorerSkill'    => 'sc',
+  'SetPiecesSkill' => 'sp',
+);
+
+function getSkillValueParameter($skill, $default = 6) {
+  global $skill_param_names;
+  $skill = $skill_param_names[$skill];
+  $value = isset($_GET[$skill]) ? intval($_GET[$skill]) : $default;
+  return ($value >= 0 && $value <= 20) ? $value : $default;
+}
 
 function optionSkills($start = 0, $stop = 20, $select = 6) {
   global $localizedSkills;
@@ -44,6 +60,7 @@ function optionSkills($start = 0, $stop = 20, $select = 6) {
 function skillRow($player, $skill, $couldBePrimarySkill = true, $class="wage-cell", $start = 0, $stop = 20, $select = 6) {
   $localizedSkill = localize($skill);
   $localizedPlayer = localize("Player $player");
+  $select = getSkillValueParameter($skill, $select);
   $options = optionSkills($start, $stop, $select);
   $primary = '';
   if ($couldBePrimarySkill) {
@@ -167,7 +184,7 @@ function skillRow($player, $skill, $couldBePrimarySkill = true, $class="wage-cel
 <?php
 foreach ($lang_array as $key => $val) {
 if (strtolower(localize("lang")) === $key) { continue; }
-echo "                  <li><a href=\"?locale=$key\"><i class=\"flag-" . $val["flag"] . "\"></i> " . $val["lang-name"] . "</a></li>\n";
+echo '<li><a href="#" class="locale-switch" data-locale="' . $key . '"><i class="flag-' . $val["flag"] . '"></i> ' . $val["lang-name"] . '</a></li>' . "\n";
 }
 ?>
                 </ul>

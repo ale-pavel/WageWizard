@@ -1016,4 +1016,86 @@
     }
   });
 
+  // Dynamically update URL when any skill dropdown changes
+$(function() {
+  // Build a regex to match skill dropdown IDs
+  var skillKeys = [
+    'KeeperSkill',
+    'DefenderSkill',
+    'WingerSkill',
+    'PlaymakerSkill',
+    'PassingSkill',
+    'ScorerSkill',
+    'SetPiecesSkill'
+  ];
+  var selector = skillKeys.map(function(key) {
+    return 'select[id^="WageWizard_Player_1_' + key + '"]';
+  }).join(', ');
+
+  $(selector).on('change', function() {
+    // Extract skill param name from ID
+    var id = $(this).attr('id');
+    var skill = id.replace('WageWizard_Player_1_', '');
+    // Map skill to URL param
+    var skillParamMap = {
+      'KeeperSkill': 'gk',
+      'DefenderSkill': 'df',
+      'WingerSkill': 'wg',
+      'PlaymakerSkill': 'pm',
+      'PassingSkill': 'ps',
+      'ScorerSkill': 'sc',
+      'SetPiecesSkill': 'sp'
+    };
+    var param = skillParamMap[skill];
+    var value = $(this).val();
+    var url = new URL(window.location.href);
+    url.searchParams.set(param, value);
+    window.history.replaceState({}, '', url.toString());
+    });
+  });
+
+  // Handle locale switching
+  window.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.locale-switch').forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        var locale = this.getAttribute('data-locale');
+        var url = new URL(window.location.href);
+        url.searchParams.set('locale', locale);
+        window.location.href = url.toString();
+      });
+    });
+  });
+
+  // Update URL with ordered parameters
+  // This function will be called whenever a skill dropdown or checkbox changes
+  function updateOrderedUrl() {
+    var paramOrder = ['gk', 'df', 'wg', 'pm', 'ps', 'sc', 'sp', 'special', 'abroad', 'locale'];
+    var paramMap = {
+      'gk': $('#WageWizard_Player_1_KeeperSkill').val(),
+      'df': $('#WageWizard_Player_1_DefenderSkill').val(),
+      'wg': $('#WageWizard_Player_1_WingerSkill').val(),
+      'pm': $('#WageWizard_Player_1_PlaymakerSkill').val(),
+      'ps': $('#WageWizard_Player_1_PassingSkill').val(),
+      'sc': $('#WageWizard_Player_1_ScorerSkill').val(),
+      'sp': $('#WageWizard_Player_1_SetPiecesSkill').val(),
+      'special': $('#WageWizard_Player_1_Special').is(':checked') ? '1' : '0',
+      'abroad': $('#WageWizard_Player_1_Abroad').is(':checked') ? '1' : '0',
+      'locale': new URL(window.location.href).searchParams.get('locale')
+    };
+    var params = [];
+    paramOrder.forEach(function(key) {
+      if (paramMap[key] !== undefined && paramMap[key] !== null) {
+        params.push(key + '=' + encodeURIComponent(paramMap[key]));
+      }
+    });
+    var baseUrl = window.location.origin + window.location.pathname;
+    window.history.replaceState({}, '', baseUrl + '?' + params.join('&'));
+  }
+
+  // Attach to skill dropdowns and bonus checkboxes
+  $(function() {
+    $('select[id^="WageWizard_Player_1_"], #WageWizard_Player_1_Special, #WageWizard_Player_1_Abroad').on('change', updateOrderedUrl);
+  });
+
 }).call(this);
