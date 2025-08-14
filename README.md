@@ -19,7 +19,7 @@ https://github.com/tagliala/WageWizard/issues
 Developers
 ----------
 
-TODO
+Using Docker run ```docker-compose up``` in the project folder to run an Apache + PHP 5.4 instance to develop this code. The website will be available at localhost:8080
 
 
 Internationalization (i18n)
